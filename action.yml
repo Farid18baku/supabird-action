@@ -1,0 +1,39 @@
+name: "SupaBird Social Post"
+description: "Schedule or publish a post to X, LinkedIn, Threads and Bluesky with SupaBird, for example a release announcement."
+author: "SupaBird"
+branding:
+  icon: "send"
+  color: "orange"
+inputs:
+  api-key:
+    description: "Your SupaBird API key (starts with sb_live_). Store it as a repository secret."
+    required: true
+  text:
+    description: "The post text."
+    required: true
+  networks:
+    description: "Comma-separated networks: x, linkedin, threads, bluesky, instagram, tiktok or all. Instagram and TikTok need media, which this action does not send."
+    required: false
+    default: "x"
+  when:
+    description: "When to publish: next_slot (your next free posting slot), now, or scheduled (uses scheduled-at)."
+    required: false
+    default: "next_slot"
+  scheduled-at:
+    description: "ISO 8601 time in the future, for example 2026-12-24T09:00:00Z. Required when when is scheduled."
+    required: false
+    default: ""
+  social-set:
+    description: "Name, id or handle of the SupaBird social set to post as. Needed when your account has several sets."
+    required: false
+    default: ""
+outputs:
+  post-id:
+    description: "The SupaBird post id. Use it with DELETE /v1/posts/{id} to unschedule."
+  status:
+    description: "The post status, for example scheduled."
+  scheduled-at:
+    description: "The time the post is scheduled for, when SupaBird returns one."
+runs:
+  using: "node20"
+  main: "index.js"

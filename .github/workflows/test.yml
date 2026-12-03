@@ -1,0 +1,40 @@
+name: Test
+
+# Manual only. Schedules a post 10 days out with the test account, then unschedules it.
+on:
+  workflow_dispatch:
+
+jobs:
+  schedule-and-unschedule:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick a time 10 days from now
+        id: when
+        run: echo "at=$(date -u -d '+10 days' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Schedule a post
+        id: post
+        uses: ./
+        with:
+          api-key: ${{ secrets.SUPABIRD_API_KEY }}
+          text: "SupaBird Action workflow test, never published."
+          networks: x
+          when: scheduled
+          scheduled-at: ${{ steps.when.outputs.at }}
+
+      - name: Check the outputs
+        run: |
+          test -n "${{ steps.post.outputs.post-id }}"
+          test "${{ steps.post.outputs.status }}" = "scheduled"
+
+      - name: Unschedule the post
+        if: always() && steps.post.outputs.post-id != ''
+        env:
+          SUPABIRD_API_KEY: ${{ secrets.SUPABIRD_API_KEY }}
+          POST_ID: ${{ steps.post.outputs.post-id }}
+        run: |
+          curl --fail-with-body -sS -X DELETE \
+            -H "Authorization: Bearer $SUPABIRD_API_KEY" \
+            "https://api.supabird.io/v1/posts/$POST_ID"
